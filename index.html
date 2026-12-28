@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a0c">
+  <title>NAYVEX — Everything. One Destination.</title>
+  <meta name="description" content="Discover everyday essentials, technology, fashion and more at NAYVEX.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">WELCOME TO NAYVEX — EVERYTHING. ONE DESTINATION.</div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="NAYVEX home">
+      <span class="brand-mark">N<span>✦</span></span>
+      <span class="brand-name">NAYVEX</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#shop">Shop</a><a href="#categories">Categories</a><a href="#why">Why NAYVEX</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="searchToggle" aria-label="Focus search">⌕</button>
+      <button class="cart-button" id="cartOpen">Bag <span id="cartCount">0</span></button>
+      <button class="menu-button" id="menuToggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">THE NEW WAY TO DISCOVER</p>
+        <h1>Everything you<br><em>love,</em> in one place.</h1>
+        <p class="hero-description">Explore a world of products from independent sellers and discover something exceptional every day.</p>
+        <a class="primary-button" href="#shop">Explore collection <span>↗</span></a>
+        <div class="hero-note"><span class="live-dot"></span> A marketplace made for discovery</div>
+      </div>
+      <div class="hero-art" aria-label="Abstract premium silver shopping artwork">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-glow"></div>
+        <div class="hero-bag"><div class="bag-handle"></div><div class="bag-n">N</div><div class="bag-line"></div></div>
+        <div class="hero-art-label">NAYVEX / 001</div>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <span>CURATED DISCOVERY</span><i></i><span>SELLER-POWERED</span><i></i><span>MADE FOR EVERYDAY</span>
+    </section>
+
+    <section class="section categories-section" id="categories">
+      <div class="section-heading">
+        <div><p class="eyebrow">EXPLORE YOUR INTERESTS</p><h2>Shop by <em>category.</em></h2></div>
+        <p class="muted">A little bit of everything.<br>All in one destination.</p>
+      </div>
+      <div class="category-grid">
+        <button class="category-card cat-tech" data-category="Electronics"><span class="category-number">01 / TECH</span><strong>Electronics</strong><span class="category-arrow">↗</span></button>
+        <button class="category-card cat-fashion" data-category="Fashion"><span class="category-number">02 / STYLE</span><strong>Fashion</strong><span class="category-arrow">↗</span></button>
+        <button class="category-card cat-home" data-category="Home"><span class="category-number">03 / LIVING</span><strong>Home & Living</strong><span class="category-arrow">↗</span></button>
+        <button class="category-card cat-beauty" data-category="Beauty"><span class="category-number">04 / CARE</span><strong>Beauty</strong><span class="category-arrow">↗</span></button>
+      </div>
+    </section>
+
+    <section class="section products-section" id="shop">
+      <div class="section-heading product-heading">
+        <div><p class="eyebrow">THE NAYVEX EDIT</p><h2>Featured <em>finds.</em></h2></div>
+        <div class="product-tools"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search products..." aria-label="Search products"></label>
+          <select id="categoryFilter" aria-label="Filter category"><option value="All">All categories</option><option>Electronics</option><option>Fashion</option><option>Home</option><option>Beauty</option></select>
+        </div>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+      <p class="demo-note">Demo products and prices are sample content. Real seller listings will be connected in a later step.</p>
+    </section>
+
+    <section class="seller-banner" id="why">
+      <div><p class="eyebrow">BUILT FOR MORE THAN SHOPPING</p><h2>Your store.<br><em>Your next chapter.</em></h2><p>We're building a place where independent sellers can bring their products to more people.</p></div>
+      <a href="mailto:hello@nayvex.example" class="outline-button">Become a seller <span>↗</span></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark">N<span>✦</span></span><span class="brand-name">NAYVEX</span></a>
+    <span>EVERYTHING. ONE DESTINATION.</span><span>© <span id="year"></span> NAYVEX</span>
+  </footer>
+
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-hidden="true">
+    <div class="drawer-head"><div><p class="eyebrow">YOUR SELECTION</p><h2>Your bag</h2></div><button id="cartClose" class="close-button" aria-label="Close bag">×</button></div>
+    <div id="cartItems" class="cart-items"><p class="empty-cart">Your bag is waiting for something good.</p></div>
+    <div class="cart-bottom"><div class="total-line"><span>Subtotal</span><strong id="cartTotal">৳0</strong></div><button class="primary-button checkout-button" id="checkoutButton">Continue to checkout ↗</button><p class="demo-note">Checkout will be enabled after the order system is connected.</p></div>
+  </aside>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

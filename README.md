@@ -1,27 +1,21 @@
-# NAYVEX Marketplace — Starter Project
+# NAYVEX Website
 
-This is Phase 1 of the NAYVEX zero-budget marketplace: a responsive frontend demo.
+Premium dark storefront starter for NAYVEX.
 
-## What works now
-- Responsive homepage
-- Category filtering
-- Product search
-- Add-to-cart and remove-from-cart
-- Cart saved in the browser using localStorage
+## Included in this version
+- Responsive storefront, category filtering, search and demo product cards
+- Browser-persisted demo shopping bag
+- Supabase customer email/password registration, login and logout
+- Session persistence through the Supabase JS client
 
-## Important
-The products and prices are demo content. There is no real login, seller account, admin panel, database, checkout, or payment gateway yet. Those are planned for later phases.
+## Configuration
+Supabase browser settings are in `config.js`. It contains the project URL and the public publishable key. A publishable key is designed for browser use; never place a `service_role` or secret key in this project.
 
-## Easiest way to preview on Android
-1. Extract this ZIP on your phone.
-2. Open `index.html` in a browser or use an online static HTML editor/preview.
-3. For a public website, upload the project to a GitHub repository and enable GitHub Pages (instructions will be provided step by step).
+## Publish on GitHub Pages
+Upload/replace the project files in the repository, including `config.js`, then commit the changes. GitHub Pages serves the static site. The Supabase project must have the exact live site URL configured in Authentication > URL Configuration.
 
-## Files
-- `index.html` — page structure
-- `styles.css` — design and responsive layout
-- `app.js` — product filtering and cart behaviour
-- `assets/favicon.svg` — browser icon
+## Important limitations
+This is not yet a complete marketplace. Product cards are demo data. Seller onboarding, seller/admin dashboards, live product listings, secure checkout, payments, stock management and order processing are not implemented. Database RLS and checkout policies must be reviewed and hardened before real customer transactions.
 
-## Customization
-Edit the `products` array near the top of `app.js` to change demo product names, categories, prices and emoji artwork.
+## Email confirmation
+If Supabase email confirmation is enabled, a new customer must confirm the email before password login. The default Supabase email service may have sending limits; configure a custom SMTP provider for production.

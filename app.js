@@ -1,3 +1,8 @@
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 const products = [
   {id:1,name:"Aero Wireless Headphones",category:"Electronics",price:2450,tag:"FEATURED",art:"🎧"},
   {id:2,name:"Everyday Essential Watch",category:"Fashion",price:1890,tag:"NEW",art:"⌚"},
@@ -40,3 +45,112 @@ document.getElementById("menuToggle").addEventListener("click",()=>document.getE
 document.getElementById("checkoutButton").addEventListener("click",()=>toast("Checkout will be connected in Phase 2"));
 document.getElementById("year").textContent=new Date().getFullYear();
 renderProducts();renderCart();
+
+
+// NAYVEX customer authentication
+const authOverlay = document.getElementById("authOverlay");
+const authForm = document.getElementById("authForm");
+const authMessage = document.getElementById("authMessage");
+const authNameField = document.getElementById("nameField");
+const authName = document.getElementById("authName");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authSubmit = document.getElementById("authSubmit");
+const accountState = document.getElementById("accountState");
+let authMode = "login";
+
+function setAuthMessage(message, isError = false) {
+  authMessage.textContent = message;
+  authMessage.classList.toggle("error", isError);
+}
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === "signup";
+  authNameField.classList.toggle("hidden", !signup);
+  authName.required = signup;
+  document.getElementById("loginTab").classList.toggle("active", !signup);
+  document.getElementById("signupTab").classList.toggle("active", signup);
+  document.getElementById("authTitle").innerHTML = signup ? "Create your <em>account.</em>" : "Welcome <em>back.</em>";
+  document.getElementById("authSubtitle").textContent = signup ? "Join NAYVEX and create your customer account." : "Sign in to continue to your account.";
+  authSubmit.textContent = signup ? "Create account ↗" : "Login ↗";
+  authPassword.autocomplete = signup ? "new-password" : "current-password";
+  setAuthMessage("");
+}
+function openAuth() {
+  authOverlay.classList.add("visible");
+  authOverlay.setAttribute("aria-hidden", "false");
+  refreshAccount();
+}
+function closeAuth() {
+  authOverlay.classList.remove("visible");
+  authOverlay.setAttribute("aria-hidden", "true");
+}
+async function refreshAccount() {
+  const { data: { user } } = await supabase.auth.getUser();
+  const signedIn = Boolean(user);
+  authForm.classList.toggle("hidden", signedIn);
+  document.querySelector(".auth-tabs").classList.toggle("hidden", signedIn);
+  accountState.classList.toggle("hidden", !signedIn);
+  document.getElementById("accountEmail").textContent = signedIn ? `Signed in as ${user.email}` : "";
+  if (signedIn) {
+    document.getElementById("authTitle").innerHTML = "Your <em>account.</em>";
+    document.getElementById("authSubtitle").textContent = "You are signed in to NAYVEX.";
+    setAuthMessage("");
+  } else {
+    setAuthMode("login");
+  }
+  const accountButton = document.getElementById("accountOpen");
+  accountButton.textContent = signedIn ? "My account" : "Account";
+}
+
+document.getElementById("accountOpen").addEventListener("click", openAuth);
+document.getElementById("authClose").addEventListener("click", closeAuth);
+authOverlay.addEventListener("click", e => { if (e.target === authOverlay) closeAuth(); });
+document.getElementById("loginTab").addEventListener("click", () => setAuthMode("login"));
+document.getElementById("signupTab").addEventListener("click", () => setAuthMode("signup"));
+
+authForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  authSubmit.disabled = true;
+  setAuthMessage(authMode === "signup" ? "Creating your account…" : "Signing in…");
+  try {
+    if (authMode === "signup") {
+      const { data, error } = await supabase.auth.signUp({
+        email: authEmail.value.trim(),
+        password: authPassword.value,
+        options: {
+          data: { full_name: authName.value.trim() },
+          emailRedirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) throw error;
+      if (data.session) {
+        setAuthMessage("Account created successfully. You are now signed in.");
+        await refreshAccount();
+      } else {
+        setAuthMessage("Registration submitted. Check your email and confirm your account before logging in.");
+      }
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email: authEmail.value.trim(), password: authPassword.value });
+      if (error) throw error;
+      setAuthMessage("Login successful.");
+      await refreshAccount();
+    }
+  } catch (error) {
+    setAuthMessage(error.message || "Something went wrong. Please try again.", true);
+  } finally {
+    authSubmit.disabled = false;
+  }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) setAuthMessage(error.message, true);
+  else {
+    await refreshAccount();
+    setAuthMessage("You have logged out successfully.");
+  }
+});
+
+supabase.auth.onAuthStateChange(() => { refreshAccount(); });
+refreshAccount();

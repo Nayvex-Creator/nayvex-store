@@ -74,7 +74,7 @@
 
     <section class="seller-banner" id="why">
       <div><p class="eyebrow">BUILT FOR MORE THAN SHOPPING</p><h2>Your store.<br><em>Your next chapter.</em></h2><p>We're building a place where independent sellers can bring their products to more people.</p></div>
-      <a href="mailto:hello@nayvex.example" class="outline-button">Become a seller <span>↗</span></a>
+      <button type="button" class="outline-button" id="sellerOpen">Become a seller <span>↗</span></button>
     </section>
   </main>
 
@@ -103,8 +103,23 @@
         <button class="primary-button auth-submit" id="authSubmit" type="submit">Login ↗</button>
       </form>
       <p class="auth-message" id="authMessage" role="status"></p>
-      <div class="account-state hidden" id="accountState"><p id="accountEmail"></p><button class="outline-button" type="button" id="logoutButton">Log out</button></div>
+      <div class="account-state hidden" id="accountState"><p id="accountEmail"></p><button class="outline-button" type="button" id="sellerCenterOpen">Seller Center ↗</button><button class="outline-button" type="button" id="logoutButton">Log out</button></div>
       <p class="auth-footnote">By continuing, you agree to use NAYVEX responsibly.</p>
+    </div>
+  </section>
+
+  <section class="seller-overlay" id="sellerOverlay" aria-hidden="true">
+    <div class="seller-card" role="dialog" aria-modal="true" aria-labelledby="sellerTitle">
+      <button class="auth-close" id="sellerClose" aria-label="Close">×</button>
+      <p class="eyebrow">NAYVEX PARTNER PROGRAM</p>
+      <h2 id="sellerTitle">Open your <em>store.</em></h2>
+      <p class="auth-subtitle" id="sellerSubtitle">Apply to become a NAYVEX seller. Your store will remain pending until an administrator reviews it.</p>
+      <form id="sellerForm">
+        <label class="auth-field">Store name<input id="storeName" type="text" maxlength="80" required placeholder="Your store name"></label>
+        <label class="auth-field">Store description<textarea id="storeDescription" rows="4" maxlength="500" placeholder="What will you sell? (optional)"></textarea></label>
+        <button class="primary-button auth-submit" id="sellerSubmit" type="submit">Submit seller application ↗</button>
+      </form>
+      <div id="sellerStatus" class="seller-status" aria-live="polite"></div>
     </div>
   </section>
   <div class="toast" id="toast" role="status"></div>

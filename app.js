@@ -154,3 +154,101 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 
 supabase.auth.onAuthStateChange(() => { refreshAccount(); });
 refreshAccount();
+
+
+// NAYVEX seller application (seller approval is performed by an administrator).
+const sellerOverlay = document.getElementById("sellerOverlay");
+const sellerForm = document.getElementById("sellerForm");
+const sellerStatus = document.getElementById("sellerStatus");
+const sellerSubmit = document.getElementById("sellerSubmit");
+const storeNameInput = document.getElementById("storeName");
+const storeDescriptionInput = document.getElementById("storeDescription");
+let currentSeller = null;
+
+function setSellerStatus(message, kind = "") {
+  sellerStatus.textContent = message;
+  sellerStatus.className = `seller-status ${kind}`;
+}
+
+async function getCurrentSeller() {
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError || !user) return null;
+  const { data, error } = await supabase
+    .from("sellers")
+    .select("id, store_name, description, status, created_at")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+async function openSellerCenter() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    openAuth();
+    setAuthMessage("Please log in before applying as a seller.");
+    return;
+  }
+  sellerOverlay.classList.add("visible");
+  sellerOverlay.setAttribute("aria-hidden", "false");
+  sellerForm.classList.remove("hidden");
+  sellerSubmit.classList.remove("hidden");
+  setSellerStatus("Checking your seller application…");
+  try {
+    currentSeller = await getCurrentSeller();
+    if (!currentSeller) {
+      sellerForm.reset();
+      setSellerStatus("No seller application found. Complete the form to apply.");
+      return;
+    }
+    storeNameInput.value = currentSeller.store_name || "";
+    storeDescriptionInput.value = currentSeller.description || "";
+    if (currentSeller.status === "pending") {
+      sellerForm.classList.add("hidden");
+      setSellerStatus(`Your application for “${currentSeller.store_name}” is pending admin review.`, "pending");
+    } else if (currentSeller.status === "approved") {
+      sellerForm.classList.add("hidden");
+      setSellerStatus(`Your store “${currentSeller.store_name}” is approved. Product management will be enabled in the next step.`, "approved");
+    } else {
+      setSellerStatus(`Your previous application for “${currentSeller.store_name}” was rejected. Please contact NAYVEX support before submitting another application.`, "rejected");
+      sellerSubmit.classList.add("hidden");
+    }
+  } catch (error) {
+    setSellerStatus(error.message || "Could not load seller information. Please try again.", "error");
+  }
+}
+
+function closeSellerCenter() {
+  sellerOverlay.classList.remove("visible");
+  sellerOverlay.setAttribute("aria-hidden", "true");
+}
+
+document.getElementById("sellerOpen").addEventListener("click", openSellerCenter);
+document.getElementById("sellerCenterOpen").addEventListener("click", openSellerCenter);
+document.getElementById("sellerClose").addEventListener("click", closeSellerCenter);
+sellerOverlay.addEventListener("click", event => { if (event.target === sellerOverlay) closeSellerCenter(); });
+
+sellerForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  sellerSubmit.disabled = true;
+  setSellerStatus("Submitting your application…");
+  try {
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    if (!user) throw new Error("Please log in and try again.");
+    if (currentSeller) throw new Error("A seller application already exists for this account.");
+    const { data, error } = await supabase.from("sellers").insert({
+      user_id: user.id,
+      store_name: storeNameInput.value.trim(),
+      description: storeDescriptionInput.value.trim() || null
+    }).select("id, store_name, description, status, created_at").single();
+    if (error) throw error;
+    currentSeller = data;
+    sellerForm.classList.add("hidden");
+    setSellerStatus(`Application submitted for “${data.store_name}”. Status: ${data.status}. An administrator must approve your store before selling.`, "pending");
+  } catch (error) {
+    setSellerStatus(error.message || "Application could not be submitted.", "error");
+  } finally {
+    sellerSubmit.disabled = false;
+  }
+});

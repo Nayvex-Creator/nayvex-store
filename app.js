@@ -170,16 +170,39 @@ function setSellerStatus(message, kind = "") {
   sellerStatus.className = `seller-status ${kind}`;
 }
 
+function sellerCacheKey(userId) {
+  return `nayvex_seller_application_${userId}`;
+}
+
+function readCachedSeller(userId) {
+  try {
+    const saved = localStorage.getItem(sellerCacheKey(userId));
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheSeller(userId, seller) {
+  try {
+    localStorage.setItem(sellerCacheKey(userId), JSON.stringify(seller));
+  } catch {
+    // The database remains the source of truth if browser storage is unavailable.
+  }
+}
+
 async function getCurrentSeller() {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError || !user) return null;
+  if (userError) throw userError;
+  if (!user) return null;
   const { data, error } = await supabase
     .from("sellers")
     .select("id, store_name, description, status, created_at")
     .eq("user_id", user.id)
     .maybeSingle();
   if (error) throw error;
-  return data;
+  if (data) cacheSeller(user.id, data);
+  return data || readCachedSeller(user.id);
 }
 
 async function openSellerCenter() {
@@ -191,14 +214,16 @@ async function openSellerCenter() {
   }
   sellerOverlay.classList.add("visible");
   sellerOverlay.setAttribute("aria-hidden", "false");
-  sellerForm.classList.remove("hidden");
-  sellerSubmit.classList.remove("hidden");
+  sellerForm.classList.add("hidden");
+  sellerSubmit.classList.add("hidden");
   setSellerStatus("Checking your seller application…");
   try {
     currentSeller = await getCurrentSeller();
     if (!currentSeller) {
       sellerForm.reset();
-      setSellerStatus("No seller application found. Complete the form to apply.");
+      sellerForm.classList.remove("hidden");
+      sellerSubmit.classList.remove("hidden");
+      setSellerStatus("");
       return;
     }
     storeNameInput.value = currentSeller.store_name || "";
@@ -244,8 +269,11 @@ sellerForm.addEventListener("submit", async event => {
     }).select("id, store_name, description, status, created_at").single();
     if (error) throw error;
     currentSeller = data;
+    const { data: { user: signedInUser } } = await supabase.auth.getUser();
+    if (signedInUser) cacheSeller(signedInUser.id, data);
     sellerForm.classList.add("hidden");
-    setSellerStatus(`Application submitted for “${data.store_name}”. Status: ${data.status}. An administrator must approve your store before selling.`, "pending");
+    sellerSubmit.classList.add("hidden");
+    setSellerStatus(`Your application for “${data.store_name}” is pending admin review.`, "pending");
   } catch (error) {
     setSellerStatus(error.message || "Application could not be submitted.", "error");
   } finally {

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0c">
+<title>NAYVEX — Admin Dashboard</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header><a href="index.html">NAYVEX</a><span>ADMINISTRATION</span><button id="logout">Log out</button></header>
+<main>
+<section id="loading" class="panel">Checking administrator access…</section>
+<section id="denied" class="panel hidden"><h1>Access denied</h1><p>This account does not have NAYVEX administrator access.</p><a href="index.html">Return to store</a></section>
+<section id="login" class="panel hidden"><h1>Admin login</h1><p>Sign in with the administrator account.</p><form id="loginForm"><label>Email<input id="email" type="email" required></label><label>Password<input id="password" type="password" required></label><button>Login</button></form><p id="loginMessage"></p></section>
+<section id="dashboard" class="hidden">
+<div class="heading"><div><small>NAYVEX CONTROL CENTER</small><h1>Dashboard</h1></div><button id="refresh">Refresh data ↻</button></div>
+<nav><button class="tab active" data-tab="sellers">Seller applications</button><button class="tab" data-tab="products">Products</button><button class="tab" data-tab="orders">Orders</button></nav>
+<div class="stats"><article><small>SELLER APPLICATIONS</small><strong id="sellerCount">—</strong></article><article><small>PRODUCTS</small><strong id="productCount">—</strong></article><article><small>ORDERS</small><strong id="orderCount">—</strong></article></div>
+<section class="panel"><div class="table-head"><h2 id="tableTitle">Seller applications</h2><span id="status"></span></div><div class="table-wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
+</section>
+</main>
+<script type="module" src="admin.js"></script>
+</body></html>
